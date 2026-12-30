@@ -32,7 +32,7 @@
 | 官方 APK | <https://github.com/ccch1mneyyy/dsh-Go/releases> 的 `dsh-go-2.3.3-arm64*.apk` | 实测 `v2.3.3` arm64（约 292 MB，SHA-256 记录在自己文档里） |
 | 原始 `rootfs-arm64-v8a.tar` | 从官方 APK 的 `assets/runtime/rootfs-arm64-v8a.tar.xz` 解压得到 | 974,407,680 字节，39,863 个成员 |
 | 原始 `manifest.json` | 官方 APK 的 `assets/runtime/manifest.json` | schema 1，`runtimeVersion=r17-...-f14c19342b3b` |
-| 插件源码目录 | <https://github.com/Minglink/dsh-infinite-gen-n> v3.2.1（含 `package.json` 与 `MANIFEST-SHA256.txt`） | 128 个随包文件；脚本会逐文件核对哈希 |
+| 插件源码目录 | <https://github.com/Minglink/dsh-infinite-gen-n> v3.2.1（含 `package.json` 与 `MANIFEST-SHA256.txt`） | 128 个随包文件（127 个有清单哈希 + 清单自身）；脚本会逐文件核对大小与 SHA-256 |
 | 签名密钥库 | 自己用 `keytool` 生成；**绝不提交到仓库** | 本项目的发布包使用 `CN=DSHGoMod`，证书 SHA-256 见 `verify_release.py` 默认值 |
 
 解出原始 tar 与 manifest（Python 标准库即可）：
