@@ -2,9 +2,10 @@
 // Keep this outside the optional boot cache: a failed profile write must fail startup.
 import './boot-cache.mjs';
 import { existsSync } from 'node:fs';
-import { cp, mkdir, readFile, rename, rm, stat } from 'node:fs/promises';
+import { mkdir, readFile, stat } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { syncProfilePlugin } from './plugin-sync.mjs';
 
 const [{ initProfile, readProfileManifest, resolveProfileDir }, { PROFILE_TEMPLATES }, { withFileLock, writeFileAtomic }, { isMap, isSeq, parseDocument }] =
   await Promise.all([
@@ -79,25 +80,6 @@ const plugin = 'dsh-infinite-gen-n';
 const pluginDep = 'file:../../plugins/dsh-infinite-gen-n';
 const anchor = fileURLToPath(new URL('../dsh/node_modules/dsh-infinite-gen-n', import.meta.url));
 
-// Engine upgrades replace only the managed /opt paths; /root/.dsh/profiles is
-// user data and is never replaced. Materialize the profile-local plugin from
-// the bundled anchor whenever it is absent: fresh profile, kept profile, or a
-// runtime upgraded from a build that shipped only the anchor. The copy is
-// staged beside the target and renamed, so a killed copy never leaves a
-// half-written package under node_modules.
-async function ensureProfilePlugin(profileDir) {
-  if (!existsSync(join(anchor, 'package.json'))) return;
-  const modules = join(profileDir, 'node_modules');
-  const target = join(modules, plugin);
-  if (existsSync(join(target, 'package.json'))) return;
-  await mkdir(modules, { recursive: true });
-  await rm(target, { recursive: true, force: true });
-  const staging = join(modules, `.${plugin}.tmp-${process.pid}`);
-  await rm(staging, { recursive: true, force: true });
-  await cp(anchor, staging, { recursive: true, force: true });
-  await rename(staging, target);
-}
-
 await mkdir(dir, { recursive: true });
 await withFileLock(filename, async () => {
   if (!existsSync(filename)) initProfile(dir, PROFILE_TEMPLATES.web.bundles);
@@ -114,7 +96,19 @@ await withFileLock(filename, async () => {
   if (typeof deps !== 'object' || Array.isArray(deps)) throw new Error('dsh-app: web profile dependencies must be a JSON object');
   const missingBundles = [bundle, plugin].filter((id) => !bundles.includes(id));
   const missingDependencies = deps[plugin] === pluginDep ? {} : { [plugin]: pluginDep };
-  await ensureProfilePlugin(dir);
+  // Engine upgrades replace /opt (including this script and the bundled plugin
+  // anchor); /root/.dsh/profiles is user data. Synchronise the profile copy
+  // with version + integrity checks, preserving user-modified files, with
+  // staged atomic replacement and crash recovery. A sync failure must never
+  // brick startup, so it is logged and left for the next launch to retry.
+  try {
+    const synced = await syncProfilePlugin({ anchor, profileDir: dir, pluginName: plugin });
+    if (synced.action.startsWith('skipped')) {
+      console.error(`[dsh-ap] profile plugin sync skipped: ${synced.reason || synced.action}`);
+    }
+  } catch (error) {
+    console.error(`[dsh-ap] profile plugin sync failed: ${error && error.message ? error.message : error}`);
+  }
   if (missingBundles.length === 0 && Object.keys(missingDependencies).length === 0) return;
   const next = {
     ...manifest,

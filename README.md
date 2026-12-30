@@ -57,9 +57,10 @@ DSH Go 安卓端本身已经很好用；我做这个改包，是因为自己常�
 
 从本仓库的 **Releases** 下载：
 
-- 文件：`dsh-AP-2.3.3-bai.2.apk`
-- 大小：295,367,493 字节（约 281.7 MB）
-- SHA-256：`F5B08F1B92B33E4EA4E70A6B0DE79B2DB386DB4483B3610E380F4A86D4C04A1E`
+- 文件：`dsh-AP-2.3.3-bai.3.apk`（最新；`v2.3.3-bai.2` 旧附件仍保留在 Releases）
+- 大小：295,383,877 字节（约 281.7 MB）
+- SHA-256：`8FD88E17578E1A4AED50A9E47CC257844B062444859189EAFF9ACF75E08ECEEA`
+- 版本：versionName `2.3.3-bai.3` / versionCode `12231740` / runtimeVersion `r17-dsh0.3.0-rc.2-node24.22.3-ubuntu24.04.5-f14c19342b3b-bai3`
 - 适用：**Android 8.0+ / arm64-v8a**
 - 基线：DSH Go 2.3.3 官方安卓版；内置引擎 DSH 0.3.0-rc.2 / Node 24.22.3 / Ubuntu 24.04.5
 - 应用名 / 包名：**DSH AP** / `com.ymotherboon.dshap`（与原版 `io.github.ccch1mneyyy.dsh_app` 不同，可与原版共存）
@@ -68,11 +69,11 @@ DSH Go 安卓端本身已经很好用；我做这个改包，是因为自己常�
 下载后建议核对 SHA-256：
 
 ```powershell
-Get-FileHash .\dsh-AP-2.3.3-bai.2.apk -Algorithm SHA256
+Get-FileHash .\dsh-AP-2.3.3-bai.3.apk -Algorithm SHA256
 ```
 
 ```bash
-sha256sum dsh-AP-2.3.3-bai.2.apk
+sha256sum dsh-AP-2.3.3-bai.3.apk
 ```
 
 ---
@@ -86,7 +87,7 @@ sha256sum dsh-AP-2.3.3-bai.2.apk
 
 ### 升级 / 覆盖安装
 
-- 本包 `runtimeVersion` 尾部为 `-bai2`。如果你以后拿到同包名（`com.ymotherboon.dshap`）、同签名的新版本，可以直接覆盖安装；全新安装或卸载重装都会自带“白 无限”预设，不需要在手机上执行任何命令。
+- 本包 `runtimeVersion` 尾部为 `-bai3`。同包名（`com.ymotherboon.dshap`）、同签名的新版本（例如从 `bai.2` 到 `bai.3`）可以直接覆盖安装，App 会识别新 `runtimeVersion` 并更新运行时；全新安装或卸载重装都会自带“白 无限”预设，不需要在手机上执行任何命令。
 - 之前的测试改包用的是官方原包名 `io.github.ccch1mneyyy.dsh_app`，与本包包名不同；装本包不会覆盖它，而是多出一个名为 DSH AP 的独立 App，可自行卸载旧测试包。
 - 如果覆盖安装后提示安装失败、或启动时出现 `runtime_upgrade_blocked` 等升级错误，**卸载后全新安装本包**即可（全新路径最干净）。
 - 不要让 App 自己更新（见下）。
@@ -99,14 +100,16 @@ sha256sum dsh-AP-2.3.3-bai.2.apk
 |---|---|
 | `rootfs 的 /opt/dsh/node_modules/dsh-infinite-gen-n/` | 放入完整的 `dsh-infinite-gen-n` v3.2.1 插件（128 个文件） |
 | `rootfs 的 /root/.dsh/profiles/web/node_modules/dsh-infinite-gen-n/` | 预置同一份插件副本，作为 web profile 的依赖实体 |
-| `rootfs 的 /opt/dsh-go/local-web.mjs` | 启动时自动保证 web profile 的 `bundles` 含 `@deepseek-ai/dsh-client-ui-exec-host` 和 `dsh-infinite-gen-n`；自动在 `package.json` 的 `dependencies` 写入 `"dsh-infinite-gen-n": "file:../../plugins/dsh-infinite-gen-n"`；若 profile 的 `node_modules/dsh-infinite-gen-n` 丢失会从 `/opt/dsh/node_modules/` 自动补拷贝（自愈） |
-| `assets/runtime/manifest.json` | 更新 rootfs 的 SHA-256 / 大小 / tar 摘要；`runtimeVersion` 追加 `-bai2` |
+| `rootfs 的 /opt/dsh-go/local-web.mjs` | 启动时自动保证 web profile 的 `bundles` 含 `@deepseek-ai/dsh-client-ui-exec-host` 和 `dsh-infinite-gen-n`；自动在 `package.json` 的 `dependencies` 写入 `"dsh-infinite-gen-n": "file:../../plugins/dsh-infinite-gen-n"`；调用 `plugin-sync.mjs` 同步 profile 内的插件副本（见下） |
+| `rootfs 的 /opt/dsh-go/plugin-sync.mjs` | 新增的插件同步模块：按版本号 + `MANIFEST-SHA256.txt` 逐文件 SHA-256/SHA 校验；版本不同、缺失或损坏时从 `/opt/dsh/node_modules/dsh-infinite-gen-n` 重建；保留用户在 profile 插件目录中自行修改的文件；`package.json` 与清单为工具文件；先写暂存目录再原子替换，旧目录备份到成功，进程被杀后下次启动自动恢复 |
+| `assets/runtime/manifest.json` | 更新 rootfs 的 SHA-256 / 大小 / tar 摘要；`runtimeVersion` 追加 `-bai3` |
 | `assets/runtime/rootfs-arm64-v8a.tar.xz` | 重新压缩的新 rootfs（其余 39,863 个原始成员除 `local-web.mjs` 外原样保留） |
 | `AndroidManifest.xml` | 包名 `io.github.ccch1mneyyy.dsh_app` → **`com.ymotherboon.dshap`**；authorities、动态接收器权限同步改为新包名；应用显示名 `DSH Go` → **`DSH AP`**（各 Android 原生字符串里的 “DSH Go” 也一并替换） |
+| `apktool.yml` / 版本信息 | `versionCode` 12231739 → **12231740**；`versionName` `2.3.3` → **`2.3.3-bai.3`** |
 | 启动图标 | 替换为本仓库的原创图标 `branding/dsh-ap-icon-chosen.png`：各密度 `ic_launcher*.png` 与自适应图标前景/背景、单色图标全部更新 |
 | APK 签名 | 使用自建密钥重新签名（v2 + v3） |
 
-构建与校验脚本见本仓库 `scripts/`（`local-web.mod2.mjs`、`build_rootfs_v2.py`、`build_apk_v2.py`、`verify_v2.py`、`rebrand_decode.py`）。**签名私钥不在仓库里。**
+构建、校验与测试脚本见本仓库 `scripts/`（`local-web.mod3.mjs`、`plugin-sync.mjs`、`build_rootfs.py`、`build_apk.py`、`rebrand_decode.py`、`verify_release.py`、`test_plugin_sync.mjs`、`audit_repo.py`），完整复现步骤、依赖与输入输出见 [docs/BUILD.md](docs/BUILD.md)。**签名私钥与密码不在仓库里。**
 
 > 说明：本次换名换标只改了**启动器显示名、应用图标与包名**；DSH Go 的 Dart/Flutter 界面文字与部分内置角色素材（如 Deepy / 鲸娘的原始资源）仍在包内原样保留，未做彻底替换或剥离。
 
@@ -162,17 +165,23 @@ sha256sum dsh-AP-2.3.3-bai.2.apk
 ├─ THIRD_PARTY_NOTICES.md          # 第三方组件与许可说明
 ├─ licenses/
 │  └─ LICENSE-dsh-infinite-gen-n.txt   # 插件原始许可全文
-├─ docs/
-│  └─ screenshots/                 # README 截图
 ├─ scripts/
-│  ├─ local-web.mod2.mjs           # 改过的启动引导脚本
-│  ├─ build_rootfs_v2.py           # 重建 rootfs（注入插件 + 替换 local-web）
-│  ├─ build_apk_v2.py              # 更新 APK 资产并重打包
-│  ├─ verify_v2.py                 # 静态校验
-│  └─ rebrand_decode.py            # 改包名 / 应用名 / 图标资源
+│  ├─ local-web.mod3.mjs           # 改过的启动引导脚本
+│  ├─ plugin-sync.mjs              # 版本/完整性校验 + 保留用户修改 + 原子插件同步
+│  ├─ build_rootfs.py              # 重建 rootfs（注入插件/plugin-sync + 替换 local-web）
+│  ├─ build_apk.py                 # 更新 APK 资产并重打包
+│  ├─ rebrand_decode.py            # 改包名 / 应用名 / 图标 / versionCode/Name
+│  ├─ verify_release.py            # 对最终签名 APK 的全量规则校验
+│  ├─ test_plugin_sync.mjs         # 插件同步逻辑单元测试
+│  ├─ run_tests.mjs                # JS 语法 + 单元测试入口
+│  └─ audit_repo.py                # 隐私 / 密钥 / 绝对路径 / 文档一致性检查
+├─ docs/
+│  ├─ BUILD.md                     # 构建与复现指南
+│  ├─ screenshots/                 # README 截图
+│  └─ release-notes/               # Release 说明（UTF-8 Markdown 源文件）
 ├─ branding/
 │  └─ dsh-ap-icon-chosen.png       # DSH AP 图标源图（1254×1254）
-└─ (Release 附件) dsh-AP-2.3.3-bai.2.apk
+└─ (Release 附件) dsh-AP-2.3.3-bai.3.apk（旧版 bai.2 仍在 Releases 保留）
 ```
 
 APK 体积约 296 MB，放在 **Releases**，不进 Git 仓库。
@@ -202,6 +211,15 @@ A：不可以。插件许可为非商业许可；DSH Go 代码受 AGPL 约束；
 ---
 
 ## 更新日志
+
+### v2.3.3-bai.3（2026-12-30）
+
+- 新增 `opt/dsh-go/plugin-sync.mjs`：插件同步由“只查 package.json 是否存在”升级为**版本 + 逐文件 SHA-256 完整性校验**；锚点被篡改时拒绝同步
+- 覆盖升级/损坏修复：版本变化、文件缺失或损坏、清单过期时重建 profile 插件副本；与旧清单不一致的用户自定义文件原样保留，不被覆盖
+- 原子性：停写暂存目录 → 重命名切换 → 失败回滚；进程中途被杀后下次启动清理 stage / 恢复最新 backup
+- `versionCode` 12231739 → 12231740，`versionName` → `2.3.3-bai.3`，`runtimeVersion` 追加 `-bai3`；包名、签名密钥、图标、UI 与核心功能不变
+- 构建/校验脚本重构为可移植 CLI（参数 + 环境变量，无本机绝对路径）；新增 `verify_release.py`（68 项全量校验）、`test_plugin_sync.mjs`、`audit_repo.py` 与 `docs/BUILD.md`
+- 修复 Release 说明的转义乱码（改用 UTF-8 Markdown 文件 + Release notes 文件更新）
 
 ### v2.3.3-bai.2（2026-12-30）
 
