@@ -58,6 +58,9 @@ DSH Go 安卓端本身已经很好用；我做这个改包，是因为自己常�
 从本仓库的 **Releases** 下载：
 
 - 文件：`dsh-AP-2.3.3-bai.3.apk`（最新；`v2.3.3-bai.2` 旧附件仍保留在 Releases）
+  - 受上传网络限制，`bai.3` 在 Release 中以 **4 个分片附件**（`dsh-AP-2.3.3-bai.3.apk.part1` … `.part4`）提供；全部下载到同一目录后运行
+    `python scripts/reassemble_apk.py --parts-dir <下载目录> --name dsh-AP-2.3.3-bai.3.apk`
+    合并并自动校验完整 SHA-256（脚本无第三方依赖）
 - 大小：295,383,877 字节（约 281.7 MB）
 - SHA-256：`8FD88E17578E1A4AED50A9E47CC257844B062444859189EAFF9ACF75E08ECEEA`
 - 版本：versionName `2.3.3-bai.3` / versionCode `12231740` / runtimeVersion `r17-dsh0.3.0-rc.2-node24.22.3-ubuntu24.04.5-f14c19342b3b-bai3`
@@ -174,6 +177,7 @@ sha256sum dsh-AP-2.3.3-bai.3.apk
 │  ├─ verify_release.py            # 对最终签名 APK 的全量规则校验
 │  ├─ test_plugin_sync.mjs         # 插件同步逻辑单元测试
 │  ├─ run_tests.mjs                # JS 语法 + 单元测试入口
+│  ├─ reassemble_apk.py            # 合并 Release 分片 APK 并校验 SHA-256
 │  └─ audit_repo.py                # 隐私 / 密钥 / 绝对路径 / 文档一致性检查
 ├─ docs/
 │  ├─ BUILD.md                     # 构建与复现指南

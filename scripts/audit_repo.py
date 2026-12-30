@@ -14,7 +14,7 @@ REQUIRED = [
     "scripts/local-web.mod3.mjs", "scripts/plugin-sync.mjs",
     "scripts/build_rootfs.py", "scripts/build_apk.py",
     "scripts/rebrand_decode.py", "scripts/verify_release.py",
-    "scripts/test_plugin_sync.mjs", "scripts/audit_repo.py",
+    "scripts/test_plugin_sync.mjs", "scripts/reassemble_apk.py", "scripts/audit_repo.py",
     "scripts/run_tests.mjs", "docs/BUILD.md",
     "docs/release-notes/v2.3.3-bai.2.md", "docs/release-notes/v2.3.3-bai.3.md",
 ]

@@ -74,6 +74,7 @@ keytool -genkeypair -storetype JKS -keystore "$WORK/signing.jks" -alias dshgomod
 | `scripts/rebrand_decode.py` | 对 `apktool d --no-src` 解出的目录做改名、换图标、改 versionCode/Name | `--decoded`（必填）；`--icon`（默认 `branding/dsh-ap-icon-chosen.png`）；`--from-package`/`--to-package`；`--from-label`/`--to-label`；`--version-code`；`--version-name` | 修改 `build/decoded/` |
 | `scripts/verify_release.py` | 对最终已签名 APK 做全量规则校验（见第 5 节），任何一项失败即退出非零 | 见 `--help`；环境变量为 `DSHAP_VERIFY_*` | 仅 stdout + 退出码 |
 | `scripts/test_plugin_sync.mjs` / `scripts/run_tests.mjs` | 插件同步逻辑的 7 项单元测试 + 两个 `.mjs` 语法检查 | `node scripts/run_tests.mjs --plugin-dir <插件目录>` | 退出码 |
+| `scripts/reassemble_apk.py` | 把 Release 的 `.apk.partN` 分片按序拼接并校验完整 SHA-256/原子落盘 | `--parts-dir`、`--name`、`--expected-sha256`、`--out` | 合并后的 APK |
 | `scripts/audit_repo.py` | 扫描仓库的隐私/密钥/绝对路径/禁用二进制与文档一致性 | `--repo .` | 退出码 |
 
 `build_rootfs.py` 的输入校验：会先用插件源码自带的 `MANIFEST-SHA256.txt` 逐文件核对
